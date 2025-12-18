@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>เกมโจทย์คณิตศาสตร์</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #22c55e;
+      --warn: #ef4444;
+      --primary: #3b82f6;
+      --ring: #60a5fa33;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Thai", sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #0b1021, var(--bg));
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .app {
+      width: 100%;
+      max-width: 860px;
+      background: linear-gradient(180deg, #0d1326, var(--card));
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px #00000066, inset 0 1px 0 #ffffff08;
+      overflow: hidden;
+    }
+    header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo {
+      width: 40px; height: 40px;
+      display: grid; place-items: center;
+      border-radius: 10px;
+      background: conic-gradient(from 180deg, #2dd4bf, #22c55e, #3b82f6, #a78bfa, #2dd4bf);
+      color: #0b1021; font-weight: 900;
+      box-shadow: 0 8px 24px #22c55e25;
+    }
+    h1 { font-size: 1.25rem; margin: 0 }
+    .muted { color: var(--muted); font-size: 0.95rem }
+    .bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #0b1324;
+      border-bottom: 1px solid #1f2937;
+    }
+    .score {
+      display: flex; gap: 24px; flex-wrap: wrap;
+      align-items: center;
+    }
+    .tag {
+      padding: 8px 12px; border-radius: 10px;
+      background: #111a2e; border: 1px solid #1f2a41;
+    }
+    .tag b { color: #93c5fd }
+    .btn {
+      appearance: none; border: 0;
+      padding: 10px 14px; border-radius: 10px;
+      background: var(--primary); color: white;
+      font-weight: 600; cursor: pointer;
+      box-shadow: 0 8px 24px #3b82f640;
+    }
+    .btn.secondary {
+      background: #0f172a; color: #93c5fd; border: 1px solid #1f2937;
+    }
+    .list {
+      padding: 20px 24px;
+      display: grid; gap: 16px;
+    }
+    .card {
+      border: 1px solid #1f2937;
+      background: #0d1427;
+      border-radius: 12px;
+      padding: 16px;
+      display: grid; gap: 10px;
+    }
+    .qhead {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      font-size: 0.9rem;
+      padding: 6px 10px; border-radius: 8px;
+      background: #0c1a33; border: 1px solid #1f2a41; color: #93c5fd;
+    }
+    .input-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #25324a;
+      background: #0b1326; color: var(--text);
+      outline: none;
+    }
+    input[type="number"]:focus {
+      border-color: #60a5fa; box-shadow: 0 0 0 6px var(--ring);
+    }
+    .result {
+      min-height: 22px; font-size: 0.95rem;
+    }
+    .ok { color: var(--accent) }
+    .bad { color: var(--warn) }
+    .footer {
+      padding: 16px 24px; border-top: 1px solid #1f2937;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sum {
+      font-weight: 700; color: #93c5fd;
+    }
+    @media (max-width: 640px) {
+      .bar { grid-template-columns: 1fr; gap: 8px }
+      .score { gap: 12px }
+      .input-row { grid-template-columns: 1fr }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+    <header>
+      <div class="logo">π</div>
+      <div>
+        <h1>เกมโจทย์คณิตศาสตร์</h1>
+        <div class="muted">ตอบโจทย์ 3 ข้อแบบสุ่ม เก็บคะแนนและทำลายสถิติสูงสุด!</div>
+      </div>
+    </header>
+
+    <section class="bar">
+      <div class="score">
+        <div class="tag"><b>รอบนี้:</b> <span id="currentScore">0</span> คะแนน</div>
+        <div class="tag"><b>สูงสุด:</b> <span id="highScore">0</span> คะแนน</div>
+        <div class="tag"><b>ข้อที่ตรวจแล้ว:</b> <span id="checkedCount">0</span>/3</div>
+      </div>
+      <button class="btn" id="btnNew">เริ่มเกมใหม่</button>
+      <button class="btn secondary" id="btnCheckAll">ตรวจคำตอบทั้งหมด</button>
+    </section>
+
+    <section class="list" id="questionList">
+      <!-- คำถามจะถูกเติมโดย JS -->
+    </section>
+
+    <div class="footer">
+      <div class="muted">กรอกคำตอบเป็นตัวเลขเท่านั้น</div>
+      <div class="sum">คะแนนรวมรอบนี้: <span id="totalScore">0</span></div>
+    </div>
+  </main>
+
+  <script>
+    // สร้างคลังคำถาม (พื้นฐาน: บวก ลบ คูณ หาร)
+    const BANK = [
+      // บวก
+      { text: "12 + 7 ได้เท่าไร?", answer: 19, score: 5 },
+      { text: "35 + 28 ได้เท่าไร?", answer: 63, score: 10 },
+      { text: "125 + 275 ได้เท่าไร?", answer: 400, score: 15 },
+      // ลบ
+      { text: "20 - 13 ได้เท่าไร?", answer: 7, score: 5 },
+      { text: "85 - 29 ได้เท่าไร?", answer: 56, score: 10 },
+      { text: "300 - 145 ได้เท่าไร?", answer: 155, score: 15 },
+      // คูณ
+      { text: "7 × 6 ได้เท่าไร?", answer: 42, score: 10 },
+      { text: "9 × 8 ได้เท่าไร?", answer: 72, score: 10 },
+      { text: "12 × 11 ได้เท่าไร?", answer: 132, score: 15 },
+      // หาร (จำนวนเต็ม)
+      { text: "36 ÷ 4 ได้เท่าไร?", answer: 9, score: 10 },
+      { text: "81 ÷ 9 ได้เท่าไร?", answer: 9, score: 10 },
+      { text: "144 ÷ 12 ได้เท่าไร?", answer: 12, score: 15 },
+    ];
+
+    const COUNT_PER_GAME = 3;
+    const highScoreKey = "math_game_high_score";
+
+    let currentScore = 0;
+    let checkedCount = 0;
+    let selected = [];
+
+    const elCurrentScore = document.getElementById("currentScore");
+    const elHighScore = document.getElementById("highScore");
+    const elCheckedCount = document.getElementById("checkedCount");
+    const elQuestionList = document.getElementById("questionList");
+    const elTotalScore = document.getElementById("totalScore");
+
+    const btnNew = document.getElementById("btnNew");
+    const btnCheckAll = document.getElementById("btnCheckAll");
+
+    // อ่าน high score จาก localStorage
+    function getHighScore() {
+      const val = localStorage.getItem(highScoreKey);
+      return val ? Number(val) : 0;
+    }
+    function setHighScore(val) {
+      localStorage.setItem(highScoreKey, String(val));
+    }
+
+    // สุ่มคำถาม
+    function pickRandom(arr, n) {
+      const pool = [...arr];
+      const out = [];
+      while (out.length < n && pool.length) {
+        const i = Math.floor(Math.random() * pool.length);
+        out.push(pool.splice(i, 1)[0]);
+      }
+      return out;
+    }
+
+    // สร้าง UI หนึ่งข้อ
+    function createQuestionCard(q, idx) {
+      const wrap = document.createElement("div");
+      wrap.className = "card";
+      wrap.dataset.idx = idx;
+
+      const head = document.createElement("div");
+      head.className = "qhead";
+      head.innerHTML = `
+        <div><strong>ข้อ ${idx + 1}:</strong> ${q.text}</div>
+        <div class="badge">คะแนน: ${q.score}</div>
+      `;
+
+      const row = document.createElement("div");
+      row.className = "input-row";
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.inputMode = "numeric";
+      input.placeholder = "พิมพ์คำตอบเป็นตัวเลข";
+      input.autocomplete = "off";
+
+      const btnCheck = document.createElement("button");
+      btnCheck.className = "btn";
+      btnCheck.textContent = "ตรวจคำตอบ";
+
+      const result = document.createElement("div");
+      result.className = "result muted";
+
+      btnCheck.addEventListener("click", () => {
+        const val = input.value.trim();
+        if (val === "") {
+          result.className = "result bad";
+          result.textContent = "กรุณากรอกคำตอบ";
+          return;
+        }
+        const num = Number(val);
+        if (Number.isNaN(num)) {
+          result.className = "result bad";
+          result.textContent = "คำตอบต้องเป็นตัวเลข";
+          return;
+        }
+
+        // ถ้ายังไม่ได้ตรวจมาก่อน จึงนับคะแนน/จำนวนตรวจ
+        const alreadyChecked = wrap.dataset.checked === "1";
+        const correct = num === q.answer;
+
+        if (!alreadyChecked) {
+          checkedCount += 1;
+          if (correct) currentScore += q.score;
+          wrap.dataset.checked = "1";
+        }
+
+        result.className = "result " + (correct ? "ok" : "bad");
+        result.textContent = correct
+          ? `ถูกต้อง! +${q.score} คะแนน`
+          : `ไม่ถูกต้อง (คำตอบที่ถูกคือ: ${q.answer})`;
+
+        // ปรับ UI
+        elCurrentScore.textContent = currentScore;
+        elCheckedCount.textContent = `${checkedCount}/${COUNT_PER_GAME}`;
+        elTotalScore.textContent = currentScore;
+
+        // ล็อกอินพุตเพื่อกันเปลี่ยนหลังตรวจ
+        input.readOnly = true;
+        btnCheck.disabled = true;
+
+        // อัปเดต high score หากรอบนี้จบและทำคะแนนสูงกว่า
+        maybeUpdateHighScore();
+      });
+
+      row.appendChild(input);
+      row.appendChild(btnCheck);
+
+      wrap.appendChild(head);
+      wrap.appendChild(row);
+      wrap.appendChild(result);
+      return wrap;
+    }
+
+    // สร้างหน้ารอบใหม่
+    function newGame() {
+      currentScore = 0;
+      checkedCount = 0;
+      selected = pickRandom(BANK, COUNT_PER_GAME);
+
+      elQuestionList.innerHTML = "";
+      selected.forEach((q, i) => {
+        elQuestionList.appendChild(createQuestionCard(q, i));
+      });
+
+      elCurrentScore.textContent = currentScore;
+      elCheckedCount.textContent = `${checkedCount}/${COUNT_PER_GAME}`;
+      elTotalScore.textContent = currentScore;
+      elHighScore.textContent = getHighScore();
+    }
+
+    // ตรวจทุกข้อที่ยังไม่ได้ตรวจ
+    function checkAll() {
+      const cards = [...document.querySelectorAll(".card")];
+      cards.forEach((card) => {
+        const btn = card.querySelector(".btn");
+        if (btn && !btn.disabled) btn.click();
+      });
+    }
+
+    // อัปเดต high score เมื่อครบทุกข้อหรือทำคะแนนมากกว่าเดิม
+    function maybeUpdateHighScore() {
+      const hs = getHighScore();
+      if (currentScore > hs) {
+        setHighScore(currentScore);
+        elHighScore.textContent = currentScore;
+      }
+    }
+
+    // ผูกปุ่ม
+    btnNew.addEventListener("click", newGame);
+    btnCheckAll.addEventListener("click", checkAll);
+
+    // เริ่มต้น
+    window.addEventListener("DOMContentLoaded", () => {
+      elHighScore.textContent = getHighScore();
+      newGame();
+    });
+  </script>
+</body>
+</html>
